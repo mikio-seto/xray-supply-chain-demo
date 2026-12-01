@@ -370,7 +370,50 @@ Xray の登録状況を確認します。**期待: 登録済み**(ビルドと�
 sleep 10; jf xr curl /api/v1/binMgr/default/release_bundle_v2 -s --server-id=$SERVER_ID | python3 -c "import sys,json,os;print('登録済み' if any(os.environ['RB_NAME'] in x for x in json.load(sys.stdin)['indexed_release_bundle_v2']) else '未登録')"
 ```
 
-> **「未登録」と出た場合のみ**: 手動登録が必要です。登録 API は一覧全体を置換するため、共有環境では危険です。`scripts/08-release-bundle.sh` の `[B]` の部分(現行取得 → 自分の分だけ追加 → バックアップ付きで送信)を使ってください。
+### (Optional) 「未登録」と出た場合のみ: 手動で Indexing に登録する
+
+**上の確認で「登録済み」と出た場合は、このセクションは飛ばしてください。**
+
+登録の API(PUT)は、一覧**全体を置換**します。次の3ステップは「現行の一覧を取得 → 自分の Release Bundle だけを足す → 送信」の手順です。
+共有環境では、他の人が登録した分を消さないよう、必ず **1 → 2 → 3 の順** に実行してください。他の人が同時に同じ設定を変更している環境では実行を避けてください。
+
+1. 現行の一覧をバックアップします(元に戻せるように、`out/` に保存)。
+
+```bash
+mkdir -p $DEMO_ROOT/out && jf xr curl /api/v1/binMgr/default/release_bundle_v2 -s --server-id=$SERVER_ID > $DEMO_ROOT/out/rbv2-index-backup.json && python3 -c "import json;d=json.load(open('$DEMO_ROOT/out/rbv2-index-backup.json'));print('現在の登録数:',len(d['indexed_release_bundle_v2']))"
+```
+
+2. バックアップに自分の Release Bundle だけを足した、新しい一覧を作ります(まだ送信しません)。
+
+```bash
+python3 - > $DEMO_ROOT/out/rbv2-index-new.json <<'PY'
+import json,os
+d=json.load(open(os.environ["DEMO_ROOT"]+"/out/rbv2-index-backup.json")); n="[release-bundles-v2]/"+os.environ["RB_NAME"]
+idx=d.get("indexed_release_bundle_v2",[]); non=[x for x in d.get("non_indexed_release_bundle_v2",[]) if x!=n]
+if n not in idx: idx.append(n)
+print(json.dumps({"indexed_release_bundle_v2":idx,"non_indexed_release_bundle_v2":non}))
+PY
+```
+
+3. 送信する前に、「他の人の分が1件も減っていない」ことを確認します。**期待: `lost: []`(消える登録がない)と、登録数が 1 増える(または同じ)**。
+
+```bash
+python3 -c "import json;a=json.load(open('$DEMO_ROOT/out/rbv2-index-backup.json'))['indexed_release_bundle_v2'];b=json.load(open('$DEMO_ROOT/out/rbv2-index-new.json'))['indexed_release_bundle_v2'];print('before',len(a),'after',len(b),'lost:',sorted(set(a)-set(b)))"
+```
+
+4. 問題がなければ送信します。
+
+```bash
+jf xr curl /api/v1/binMgr/default/release_bundle_v2 -X PUT -H 'Content-Type: application/json' -d @$DEMO_ROOT/out/rbv2-index-new.json -s --server-id=$SERVER_ID
+```
+
+5. 反映を待って、登録されたことを確認します。**期待: 登録済み**。
+
+```bash
+sleep 5; jf xr curl /api/v1/binMgr/default/release_bundle_v2 -s --server-id=$SERVER_ID | python3 -c "import sys,json,os;print('登録済み' if any(os.environ['RB_NAME'] in x for x in json.load(sys.stdin)['indexed_release_bundle_v2']) else '未登録')"
+```
+
+元に戻す場合は、バックアップの内容をそのまま送信します(`out/rbv2-index-backup.json` から `indexed_release_bundle_v2` と `non_indexed_release_bundle_v2` だけを取り出した形が必要です)。迷う場合は `bash scripts/99-cleanup.sh` が自分の分だけを差し引きます。
 
 Release Bundle を対象にした Watch を作成します。
 
