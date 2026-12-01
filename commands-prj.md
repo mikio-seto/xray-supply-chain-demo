@@ -472,12 +472,6 @@ cd out && F=$(ls bom_*.cdx.json | head -1) && jf sbom-enrich "$F" --server-id=$S
 
 グループ・権限ターゲット(`/api/security/groups`、`/api/v2/security/permissions`)の作成は**プラットフォーム管理者**の操作です。Project Admin では作れないため、ここでは UI で見せます。
 
-*Administration → Projects → `PROJECT_KEY` → Members / Roles*
-- **Roles**: カスタムロールを作成し、必要な権限(リポジトリ/ビルドの読み取り、Xray の Manage Policies / Watches / Reports など)だけを付与します。
-- **Members**: 既存のユーザーまたはグループに、そのロールを割り当てます。
-
-プラットフォーム管理者で実行する場合は、`scripts/10-rbac-platform-admin.sh` が API でグループと権限ターゲットを作成します。
-
 ---
 
 ## Step 10 - 作業結果の確認
