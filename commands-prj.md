@@ -25,7 +25,10 @@ cd xray-supply-chain-demo
 ```bash
 export SERVER_ID=my-jfrog-server
 export PROJECT_KEY=my-project
-export PREFIX=$PROJECT_KEY
+export PREFIX=my-name
+```
+
+```bash
 export REPO_LOCAL=$PROJECT_KEY-$PREFIX-npm-local REPO_REMOTE=$PROJECT_KEY-$PREFIX-npm-remote REPO_VIRTUAL=$PROJECT_KEY-$PREFIX-npm
 export BUILD_NAME=$PROJECT_KEY-$PREFIX-app BUILD_NUMBER=1 RB_NAME=$PROJECT_KEY-$PREFIX-rb
 export POLICY_SEC=$PROJECT_KEY-$PREFIX-sec-high POLICY_LIC=$PROJECT_KEY-$PREFIX-lic-banned POLICY_OPS=$PROJECT_KEY-$PREFIX-ops-risk
