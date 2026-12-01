@@ -263,40 +263,6 @@ cd $DEMO_ROOT
 
 ---
 
-## Act 2c: `jf scan`(Watch 作成後に実行)
-
-依存を同梱した成果物(tar.gz)を作ります。
-
-```bash
-export W=$(mktemp -d) && cp lockfile-app/package*.json $W/ && (cd $W && npm ci --ignore-scripts --no-audit --no-fund --silent) && mkdir -p out && tar -czf out/xraydemo-app-with-deps.tgz -C $W . && ls -lh out/xraydemo-app-with-deps.tgz
-```
-
-(a) すべての既知脆弱性。初回は Xray Indexer(約1分)を自動ダウンロードします。**期待: 24件前後**。
-
-```bash
-jf scan out/xraydemo-app-with-deps.tgz --vuln --licenses --fail=false --server-id=$SERVER_ID 2>&1 | grep -cE "CVE-[0-9]+-[0-9]+"
-```
-
-(b) Watch のポリシーで評価します。**期待: 11 件の違反 / 終了コード 3**。
-
-```bash
-jf scan out/xraydemo-app-with-deps.tgz --watches $WATCH_BUILD --server-id=$SERVER_ID > out/jf-scan.log 2>&1; echo "exit code: $?"; grep -E "Found .* violations" out/jf-scan.log
-```
-
-(c) 比較: `npm pack` した成果物(依存は宣言のみ)。
-
-```bash
-(cd app && npm pack --silent --pack-destination $DEMO_ROOT/out >/dev/null 2>&1) && ls out/xraydemo-app-1.0.*.tgz
-```
-
-**期待: 0 件**(依存が同梱されていないため)。
-
-```bash
-jf scan $(ls out/xraydemo-app-1.0.*.tgz | head -1) --vuln --fail=false --server-id=$SERVER_ID 2>&1 | grep -cE "CVE-[0-9]+-[0-9]+"
-```
-
----
-
 ## Act 5: 修正してビルド #2(書込みあり)
 
 依存を最新に更新します。
