@@ -6,7 +6,7 @@
 
 ---
 
-## 準備: 変数の設定
+## Step 0 - 準備: 変数の設定
 
 `jf config show` で、使うサーバーIDを確認します。
 
@@ -47,7 +47,7 @@ cp scripts/package.vulnerable.json app/package.json && rm -rf app/node_modules a
 
 ---
 
-## Act 2: 開発者のローカル監査(書込みなし)
+##  Step 1 -  開発者のローカル監査(書込みなし)
 
 依存をインストールします。
 
@@ -79,7 +79,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Act 2b: `--static-sca`(書込みなし)
+## Step 2 - `--static-sca`(書込みなし)
 
 lock ファイルだけのフォルダへ移動します(`node_modules` は無い)。
 
@@ -117,7 +117,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Act 1: リポジトリ・ポリシー・Watch(書込みあり)
+## Step 3 -  リポジトリ・ポリシー・Watch(書込みあり)
 
 ローカル npm リポジトリ(Xray の Indexing 有効)。
 
@@ -180,7 +180,7 @@ jf xr curl /api/v2/watches -X POST -H 'Content-Type: application/json' -d @$BODY
 
 ---
 
-## Act 3: ビルドの発行と Indexing(書込みあり)
+## Step 4 - ビルドの発行と Indexing(書込みあり)
 
 ビルド #1 を発行します。
 
@@ -263,7 +263,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Act 5: 修正してビルド #2(書込みあり)
+## Step 5 - 修正してビルド #2(書込みあり)
 
 依存を最新に更新します。
 
@@ -317,7 +317,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Act 6: Release Bundle v2(書込みあり)
+## Step 6 - Release Bundle v2(書込みあり)
 
 署名キーは `--signing-key` を省略(プラットフォームの既定キーを使用)します。自分のキーを使う場合は、各 `jf release-bundle-create` の末尾に `--signing-key=<キー名>` を足してください。
 
@@ -378,7 +378,7 @@ sleep 5; jf xr curl /api/v1/binMgr/default/release_bundle_v2 -s --server-id=$SER
 
 元に戻す場合は、バックアップの内容をそのまま送信します(`out/rbv2-index-backup.json` から `indexed_release_bundle_v2` と `non_indexed_release_bundle_v2` だけを取り出した形が必要です)。迷う場合は `bash scripts/99-cleanup.sh` が自分の分だけを差し引きます。
 
-Release Bundle を対象にした Watch を作成します。
+[B] Release Bundle を対象にした Watch を作成します。
 
 ```bash
 cat > $BODY <<JSON
@@ -413,7 +413,7 @@ echo "{\"filters\":{\"watch_name\":\"$WATCH_RB\"},\"pagination\":{\"limit\":100}
 
 ---
 
-## Act 7: レポート(書込みあり: レポート作成のみ)
+## Step 7 - レポート(書込みあり: レポート作成のみ)
 
 脆弱性レポート(直近2ビルド、Critical/High)を作成します。出力される `report_id` を控えてください。
 
@@ -453,7 +453,7 @@ jf xr curl /api/v1/reports/licenses -X POST -H 'Content-Type: application/json' 
 
 ---
 
-## Act 8: SBOM の Xray 情報付加(書込みなし)
+## Step 8 - SBOM の Xray 情報付加(書込みなし)
 
 Act 2 で作った CycloneDX に、Xray の脆弱性・ライセンス情報を付加します。
 
@@ -463,7 +463,7 @@ cd out && F=$(ls bom_*.cdx.json | head -1) && jf sbom-enrich "$F" --server-id=$S
 
 ---
 
-## Act 9: RBAC(書込みあり)
+## Step 9 - RBAC(書込みあり)
 
 グループを作成します。
 
@@ -484,7 +484,7 @@ jf rt curl /api/v2/security/permissions/$PERMISSION_NAME -X PUT -H 'Content-Type
 
 ---
 
-## Act 0: 用語を実物で見る(読み取りのみ。いつでも)
+## Step 10 - 作業結果の確認
 
 Indexing 済みのリポジトリ。
 
@@ -524,7 +524,7 @@ echo "{\"filters\":{\"watch_name\":\"$WATCH_BUILD\"},\"pagination\":{\"limit\":1
 
 ---
 
-## 後片付け
+## Step 99 - 後片付け
 
 共有の Indexing 設定を「自分の分だけ」差し引く処理(取得 → 差し引き → 送信)が含まれるため、コマンドを1つずつ手で打つより、スクリプトを推奨します。
 
