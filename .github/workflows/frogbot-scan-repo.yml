@@ -14,6 +14,9 @@ jobs:
     strategy:
       matrix: { branch: ["main"] }
     steps:
+      - uses: actions/setup-node@v5
+        with: { node-version: "27" }
+      
       - uses: jfrog/frogbot@v3
         env:
           JF_WORKING_DIR: app
