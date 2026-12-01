@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: jfrog/frogbot@v3
         env:
+          JF_WORKING_DIR: app
           JF_URL: ${{ secrets.JF_URL }}
           JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
           JF_GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
