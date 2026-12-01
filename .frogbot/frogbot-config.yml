@@ -1,0 +1,10 @@
+- params:
+    git:
+      repoName: xraydemo-app
+      branches: [main]
+    scan:
+      watches: [xraydemo-watch-repo]     # Xray Watch に紐づくポリシーで評価
+      failOnSecurityIssues: true
+      includeAllVulnerabilities: false   # 新規に増えた分のみPRに表示
+      projects:
+        - workingDirs: [app]
