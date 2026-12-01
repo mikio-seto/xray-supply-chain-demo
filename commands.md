@@ -47,7 +47,7 @@ cp scripts/package.vulnerable.json app/package.json && rm -rf app/node_modules a
 
 ---
 
-##  Step 1 -  開発者のローカル監査(書込みなし)
+##  Step 1 - ローカルでの通常スキャン
 
 依存をインストールします。
 
@@ -87,7 +87,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Step 2 - `--static-sca`(書込みなし)
+## Step 2 - ローカルでの静的スキャン　`--static-sca`
 
 lock ファイルだけのフォルダへ移動します(`node_modules` は無い)。
 
@@ -125,7 +125,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Step 3 -  リポジトリ・ポリシー・Watch(書込みあり)
+## Step 3 -  リポジトリ・ポリシー・ウォッチ
 
 ローカル npm リポジトリ(Xray の Indexing 有効)。
 
@@ -188,7 +188,7 @@ jf xr curl /api/v2/watches -X POST -H 'Content-Type: application/json' -d @$BODY
 
 ---
 
-## Step 4 - ビルドの発行と Indexing(書込みあり)
+## Step 4 - ビルド と Indexing(書込みあり)
 
 ビルド #1 を発行します。
 
@@ -271,7 +271,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Step 5 - 修正してビルド #2(書込みあり)
+## Step 5 - 修正ビルド #2
 
 依存を最新に更新します。
 
@@ -325,7 +325,7 @@ cd $DEMO_ROOT
 
 ---
 
-## Step 6 - Release Bundle v2(書込みあり)
+## Step 6 - Release Bundle v2
 
 署名キーは `--signing-key` を省略(プラットフォームの既定キーを使用)します。自分のキーを使う場合は、各 `jf release-bundle-create` の末尾に `--signing-key=<キー名>` を足してください。
 
@@ -421,7 +421,7 @@ echo "{\"filters\":{\"watch_name\":\"$WATCH_RB\"},\"pagination\":{\"limit\":100}
 
 ---
 
-## Step 7 - レポート(書込みあり: レポート作成のみ)
+## Step 7 - レポート
 
 脆弱性レポート(直近2ビルド、Critical/High)を作成します。出力される `report_id` を控えてください。
 
@@ -471,7 +471,7 @@ cd out && F=$(ls bom_*.cdx.json | head -1) && jf sbom-enrich "$F" --server-id=$S
 
 ---
 
-## Step 9 - RBAC(書込みあり)
+## Step 9 - RBAC : permission
 
 グループを作成します。
 
