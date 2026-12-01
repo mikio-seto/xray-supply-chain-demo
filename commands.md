@@ -67,6 +67,14 @@ SBOM(CycloneDX)を `out/` に出力します。**期待: bom_*.cdx.json など**
 mkdir -p $DEMO_ROOT/out && jf audit --sbom --format=cyclonedx --output-dir=$DEMO_ROOT/out --fail=false --server-id=$SERVER_ID
 ```
 
+
+(Curation) 
+
+```bash
+jf curation-audit --server-id=$SERVER_ID
+```
+
+
 ```bash
 ls $DEMO_ROOT/out
 ```
@@ -455,7 +463,7 @@ jf xr curl /api/v1/reports/licenses -X POST -H 'Content-Type: application/json' 
 
 ## Step 8 - SBOM の Xray 情報付加(書込みなし)
 
-Act 2 で作った CycloneDX に、Xray の脆弱性・ライセンス情報を付加します。
+Step 2 で作った CycloneDX に、Xray の脆弱性・ライセンス情報を付加します。
 
 ```bash
 cd out && F=$(ls bom_*.cdx.json | head -1) && jf sbom-enrich "$F" --server-id=$SERVER_ID > "enriched-$F" && ls -l "enriched-$F"; cd $DEMO_ROOT
